@@ -114,3 +114,20 @@ def test_technology_gift_roundup_does_not_match_drinkware():
     }
     mug = {"product_name": "Charcoal Husk Chai 4 Piece Cups 140ml"}
     assert score_match(tech_gifts, mug) is None
+
+
+def test_generic_gifting_is_excluded_from_campaign_shortlist_but_available_as_watchlist():
+    signal = {
+        "category": "home_lifestyle",
+        "title": "Top Employee Gifting Platforms in India",
+        "url": "https://example.com/gifting",
+        "published_at": "2026-12-01T10:00:00+00:00",
+        "publisher": "Example News"
+    }
+    mug = {"product_name": "Charcoal Arbor Craft 4 Piece Mugs 440ml"}
+    assert build_matches([signal], [mug], limit=5) == []
+    watchlist = build_matches(
+        [signal], [mug], limit=5, include_generic_gifting=True
+    )
+    assert len(watchlist) == 1
+    assert watchlist[0]["match"]["direct_intent_match"] is False
