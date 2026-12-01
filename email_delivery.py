@@ -143,7 +143,7 @@ def main(argv=None):
     message = build_email(report, recipient, review_html=REVIEW_FILE)
     print(f"Prepared review email for {recipient}")
     print(f"Campaign candidates: {len(report.get('drafts', []))}")
-    print(f"HTML review attachment: {'yes' if review_html else 'no'}")
+    print(f"HTML review attachment: {'yes' if REVIEW_FILE.is_file() else 'no'}")
     if not args.send:
         print("DRY RUN ONLY. Nothing was sent. Add --send after Gmail OAuth setup.")
         return
