@@ -45,6 +45,22 @@ Edit `research/sources.json` to change search queries, category tags, or competi
 - This module does not scrape competitor product pages, log in, bypass CAPTCHA, defeat access controls, or call undocumented APIs.
 - A signal with no reliable publication date is retained but should be manually verified before use.
 
+## Phase 3 — trend-to-product matching
+
+After refreshing the catalogue and generating the trend report, run:
+
+```powershell
+python campaign_matcher.py
+```
+
+The matcher:
+- Considers only products passing the local stock/price/image/freshness eligibility audit.
+- Groups common colour variants to reduce repetitive campaign picks.
+- Uses transparent category and keyword rules to rank topical relevance.
+- Produces up to 10 candidate matches in `reports/campaign_matches.json`.
+
+The score is a **topical-fit heuristic**, not proof of trend strength, purchase intent, or likely sales. A feed's category tag is broad. Review the original article and product page, then re-fetch the selected product to verify current stock and price. If the match is weak, skip that day's campaign rather than forcing a recommendation.
+
 ## Important catalogue limitations
 
 - The website's technology and product-data interface have not been verified from this environment. Do not assume a CMS, API, or URL pattern.
