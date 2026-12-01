@@ -49,7 +49,7 @@ footer{color:var(--muted);font-size:13px;margin-top:30px}
 <body>
 <header><h1>OddlySane Campaign Review</h1><p>Private, local review board · Nothing is published automatically</p></header>
 <main>
-<div class="notice"><strong>Review carefully before approval.</strong> Confirm the live product page, price and stock; inspect the image; and read the original research article. A market signal is not proof of a trend or publisher endorsement. This page works locally in your browser and does not send your drafts anywhere.</div>
+<div class="notice"><strong>Review carefully before approval.</strong> Confirm the live product page, price and stock; inspect the image; and read the original research article. A market signal is not proof of a trend or publisher endorsement. The review page runs locally in your browser; product images load from the OddlySane image CDN. Your draft data is not uploaded.</div>
 <div id="campaigns"></div>
 <div class="actions"><button id="export">Export reviewed campaign JSON</button><button class="secondary" id="reset">Reset edits</button></div>
 <div id="status" class="status" aria-live="polite">Review edits are held in this browser page until you export them.</div>
