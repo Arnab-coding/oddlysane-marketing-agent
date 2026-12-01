@@ -23,7 +23,8 @@ def test_review_page_contains_product_and_manual_approval_controls():
     html = build_review_html(report)
     assert "Pink Saree" in html
     assert "Price found in product page data" in html
-    assert "not a guaranteed checkout price" in html
+    assert "not a guaranteed checkout total" in html
+    assert "Tax, shipping, offers or checkout adjustments" in html
     assert "Check live price" in html
     assert "Export reviewed campaign JSON" in html
     assert "publishing_performed:false" in html
