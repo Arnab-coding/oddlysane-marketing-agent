@@ -30,7 +30,7 @@ class SiteClient:
         if wait > 0:
             time.sleep(wait)
 
-    def _request(self, url):
+    def _request(self, url, allow_not_found=False):
         """Fetch a URL with bounded retries for transient failures only."""
         for attempt in range(1, MAX_ATTEMPTS + 1):
             self._polite_wait()
@@ -46,6 +46,8 @@ class SiteClient:
                         )
                         time.sleep(delay)
                         continue
+                if allow_not_found and response.status_code in (404, 410):
+                    return response
                 response.raise_for_status()
                 return response
             except (requests.Timeout, requests.ConnectionError):
@@ -69,7 +71,7 @@ class SiteClient:
             rp = RobotFileParser()
             rp.set_url(origin + "/robots.txt")
             try:
-                r = self._request(rp.url)
+                r = self._request(rp.url, allow_not_found=True)
                 if r.status_code in (404, 410):
                     self._robots[origin] = True
                 elif r.status_code >= 400:
