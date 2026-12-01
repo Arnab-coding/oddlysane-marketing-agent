@@ -237,7 +237,7 @@ def main():
     # Generic gift roundups are retained separately for human inspiration only.
     watchlist = [
         item for item in build_matches(
-            signals, eligible_products, limit=10, include_generic_gifting=True
+            signals, eligible_products, limit=100, include_generic_gifting=True
         )
         if not item["match"]["direct_intent_match"]
     ]
