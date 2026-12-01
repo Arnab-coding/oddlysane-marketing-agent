@@ -118,3 +118,17 @@ This is a local preparation pipeline only. It does not email the campaign pack, 
 6. 8:00 AM Asia/Kolkata scheduling after manual testing.
 
 Never commit credentials, OAuth tokens, cookies, customer data, or `.env`.
+
+
+## Phase 5 — local campaign review board
+
+After a successful daily preparation run, create the review page:
+
+```powershell
+python campaign_review.py
+```
+
+Open `reports/campaign_review.html` in your browser. The page displays the authentic product image, live-listed price for review, product link, research source, editable Facebook caption and editable creative brief. Work through the checklist for each candidate. A campaign can be marked human-approved only after every checklist item is checked. Exporting creates `campaign_reviewed.json` in your browser's Downloads folder.
+
+The review page is self-contained and runs locally. It does not upload your drafts, generate the final promotional image, send email, or publish to Facebook. Approval records permission for you to publish manually; it does not trigger publication. Keep the exported review file local and do not commit it to the public repository.
+
