@@ -80,6 +80,13 @@ function render(){
     const info=el('div');
     info.append(el('h2',{},draft.product_name||'Untitled product'));
     info.append(el('div',{className:'price'},draft.live_listed_price_for_reviewer||'Price not supplied'));
+    const checkedAt=draft.price_verified_at ? new Date(draft.price_verified_at) : null;
+    const checkedLabel=checkedAt && !Number.isNaN(checkedAt.getTime()) ? checkedAt.toLocaleString('en-IN') : 'verification time unavailable';
+    info.append(el('div',{className:'meta'},'Price found in product page data · checked '+checkedLabel));
+    info.append(el('p',{className:'meta'},'This is the price parsed during the latest check, not a guaranteed checkout price. Confirm the amount displayed to customers on the live product page before approving or publishing.'));
+    if(!checkedAt || (Date.now()-checkedAt.getTime())>30*60*1000){
+      info.append(el('p',{className:'meta'},'⚠ This price check is over 30 minutes old or its timestamp is unavailable. Refresh the review page before relying on it.'));
+    }
     info.append(el('div',{className:'meta'},'Match confidence: '+(draft.match_confidence||'not stated')+' · Score: '+(draft.match_score??'not stated')));
     const link=el('a',{href:draft.product_url||'#',target:'_blank',rel:'noopener noreferrer'},'Open live OddlySane product page ↗');
     info.append(link);
@@ -149,6 +156,12 @@ render();
 def main():
     if not INPUT_FILE.exists():
         raise SystemExit("Campaign drafts not found. Run: python daily_pipeline.py")
+    # Refresh product-page data and rebuild drafts immediately before review.
+    from campaign_verifier import main as verify_campaigns
+    from campaign_drafter import main as rebuild_drafts
+    print("Refreshing product-page data before opening the review board...")
+    verify_campaigns()
+    rebuild_drafts()
     report = json.loads(INPUT_FILE.read_text(encoding="utf-8"))
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_FILE.write_text(build_review_html(report), encoding="utf-8")
