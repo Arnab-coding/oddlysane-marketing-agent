@@ -120,7 +120,7 @@ This is a local preparation pipeline only. It does not email the campaign pack, 
 Never commit credentials, OAuth tokens, cookies, customer data, or `.env`.
 
 
-## Phase 5 — local campaign review board
+## Local campaign review board
 
 After a successful daily preparation run, create the review page:
 
