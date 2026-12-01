@@ -102,7 +102,8 @@ def run_pipeline(root=ROOT, steps=STEPS, runner=subprocess.run, clock=time.time_
         "facebook_published": False,
         "note": "Local preparation only. Review all reports manually; no email or social publishing occurred.",
     }
-    RUN_REPORT.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    run_report = reports / "daily_pipeline.json"
+    run_report.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\nPipeline {summary['status']}. Completed steps: {summary['steps_completed']}/{len(steps)}")
     print(f"Run summary: reports/daily_pipeline.json")
     print("No email was sent and nothing was published to Facebook.")
