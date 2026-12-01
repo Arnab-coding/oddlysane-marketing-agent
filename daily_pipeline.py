@@ -12,7 +12,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 REPORTS = ROOT / "reports"
-RUN_REPORT = REPORTS / "daily_pipeline.json"
 
 STEPS = [
     ("catalogue_crawl", [sys.executable, "main.py"], "discovery.json"),
