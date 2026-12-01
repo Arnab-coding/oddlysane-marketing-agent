@@ -11,7 +11,7 @@ def response(status=200):
     item.status_code = status
     item.text = "User-agent: *\nAllow: /"
     item.raise_for_status.side_effect = (
-        requests.HTTPError(f"HTTP {status}") if status >= 400 and status not in (404, 410) else None
+        requests.HTTPError(f"HTTP {status}") if status >= 400 else None
     )
     return item
 
