@@ -25,7 +25,7 @@ def sample_check(**overrides):
         "live_price": "2819",
         "live_currency": "INR",
         "live_image_url": "https://cdn.example.com/saree.jpg",
-        "price_changed": False,
+        "price_changed": False,\n        "verified_at": "2026-12-02T09:00:00+05:30",
     }
     check.update(overrides)
     return check
@@ -55,7 +55,7 @@ def test_draft_uses_live_product_details_and_requires_human_approval():
     )
     draft = report["drafts"][0]
     assert draft["product_name"] == "Live Saree Name"
-    assert draft["live_listed_price_for_reviewer"] == "₹2,999.00"
+    assert draft["live_listed_price_for_reviewer"] == "₹2,999.00"\n    assert draft["price_verified_at"] == "2026-12-02T09:00:00+05:30"
     assert draft["publishing_status"] == "draft_only"
     assert draft["approved_for_publishing"] is False
     assert "2999" not in draft["facebook_caption_draft"]
