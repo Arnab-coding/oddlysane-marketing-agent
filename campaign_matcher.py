@@ -270,6 +270,7 @@ def main():
         "rejected_product_count": len(rejected),
         "signal_count": len(signals),
         "match_count": len(matches),
+        "generic_gifting_watchlist_count": len(watchlist),
         "matches": [serialise(item) for item in matches],
         "generic_gifting_watchlist": [serialise(item) for item in watchlist],
         "generic_gifting_watchlist_note": (
