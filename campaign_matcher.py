@@ -190,12 +190,15 @@ def score_match(signal, product):
     }
 
 
-def build_matches(signals, products, limit=3):
+def build_matches(signals, products, limit=3, include_generic_gifting=False):
+    """Build a direct-relevance shortlist; generic gifting is opt-in for a separate watchlist."""
     candidates = []
     for signal in signals:
         for product in products:
             result = score_match(signal, product)
             if not result:
+                continue
+            if not result["direct_intent_match"] and not include_generic_gifting:
                 continue
             candidates.append({"signal": signal, "product": product, "match": result})
 
@@ -229,37 +232,54 @@ def main():
     eligible, rejected = audit_catalogue()
     eligible_products = [item for item, _ in eligible]
 
+    # Campaign candidates require direct product-category relevance.
     matches = build_matches(signals, eligible_products, limit=10)
+    # Generic gift roundups are retained separately for human inspiration only.
+    watchlist = [
+        item for item in build_matches(
+            signals, eligible_products, limit=10, include_generic_gifting=True
+        )
+        if not item["match"]["direct_intent_match"]
+    ]
+
+    def serialise(item):
+        return {
+            "score": item["match"]["score"],
+            "confidence": item["match"]["confidence"],
+            "category": item["match"]["category"],
+            "signal_title": item["signal"].get("title"),
+            "signal_url": item["signal"].get("url"),
+            "publisher": item["signal"].get("publisher"),
+            "published_at": item["signal"].get("published_at"),
+            "product_name": item["product"].get("product_name"),
+            "price": item["product"].get("price"),
+            "currency": item["product"].get("currency"),
+            "product_url": item["product"].get("product_url"),
+            "image_url": item["product"].get("image_url"),
+            "last_checked": item["product"].get("last_checked"),
+            "match_reasons": item["match"],
+            "review_note": (
+                "Topical fit only. Read the original article and re-fetch live "
+                "product stock and price before campaign approval."
+            )
+        }
+
     report = {
         "generated_at": signals_doc.get("generated_at"),
         "eligible_product_count": len(eligible_products),
         "rejected_product_count": len(rejected),
         "signal_count": len(signals),
         "match_count": len(matches),
-        "matches": [
-            {
-                "score": item["match"]["score"],
-                "confidence": item["match"]["confidence"],
-                "category": item["match"]["category"],
-                "signal_title": item["signal"].get("title"),
-                "signal_url": item["signal"].get("url"),
-                "publisher": item["signal"].get("publisher"),
-                "published_at": item["signal"].get("published_at"),
-                "product_name": item["product"].get("product_name"),
-                "price": item["product"].get("price"),
-                "currency": item["product"].get("currency"),
-                "product_url": item["product"].get("product_url"),
-                "image_url": item["product"].get("image_url"),
-                "last_checked": item["product"].get("last_checked"),
-                "match_reasons": item["match"],
-                "review_note": "Topical fit only. Read the original article and re-fetch live product stock and price before campaign approval."
-            }
-            for item in matches
-        ],
+        "matches": [serialise(item) for item in matches],
+        "generic_gifting_watchlist": [serialise(item) for item in watchlist],
+        "generic_gifting_watchlist_note": (
+            "Inspiration only. These products are not campaign candidates because "
+            "the article headline does not contain a direct product-category signal."
+        ),
         "limitations": [
             "Broad RSS feed categories are diagnostic labels only and cannot create a match.",
             "A headline must contain a matching product subcategory or use-case signal.",
-            "Generic gifting matches are low-confidence suggestions, not demand evidence.",
+            "Generic gifting matches are separated into a watchlist and excluded from campaign candidates.",
             "Scores are topical-fit heuristics, not trend-strength or sales predictions.",
             "Only products passing the local snapshot audit are considered; this is not live stock verification."
         ]
@@ -268,7 +288,8 @@ def main():
     OUTPUT_FILE.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Eligible products considered: {len(eligible_products)}")
     print(f"Research signals considered: {len(signals)}")
-    print(f"Product-signal matches: {len(matches)}")
+    print(f"Direct product-signal campaign matches: {len(matches)}")
+    print(f"Generic gifting watchlist suggestions (not campaign-ready): {len(watchlist)}")
     print(f"Report: {OUTPUT_FILE.relative_to(ROOT)}")
     for i, item in enumerate(matches, 1):
         print(
@@ -277,7 +298,9 @@ def main():
             f"<-> {item['signal'].get('title')}"
         )
     if not matches:
-        print("No sufficiently relevant matches. Do not force a campaign; inspect signal and catalogue coverage.")
+        print("No direct-relevance campaign matches. Do not force a campaign; inspect signal and catalogue coverage.")
+    if watchlist:
+        print("Generic gifting suggestions are saved separately and must not enter the campaign queue.")
 
 
 if __name__ == "__main__":
