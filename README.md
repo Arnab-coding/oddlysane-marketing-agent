@@ -55,11 +55,12 @@ python campaign_matcher.py
 
 The matcher:
 - Considers only products passing the local stock/price/image/freshness eligibility audit.
-- Groups common colour variants to reduce repetitive campaign picks.
-- Uses transparent category and keyword rules to rank topical relevance.
-- Produces up to 10 candidate matches in `reports/campaign_matches.json`.
+- Groups colour variants while retaining meaningful product distinctions such as cup capacity.
+- Requires the article headline to contain a product-relevant subcategory or use-case signal; a broad RSS feed category alone cannot create a match.
+- Treats generic gifting context as low-confidence and limits it to plausible gift products such as drinkware.
+- Produces up to 10 candidate matches in `reports/campaign_matches.json`, with explicit match reasons and confidence.
 
-The score is a **topical-fit heuristic**, not proof of trend strength, purchase intent, or likely sales. A feed's category tag is broad. Review the original article and product page, then re-fetch the selected product to verify current stock and price. If the match is weak, skip that day's campaign rather than forcing a recommendation.
+The score is a **topical-fit heuristic**, not proof of trend strength, purchase intent, or likely sales. Direct product-intent matches are still only research leads: open the original article and product page, check whether the article actually supports the proposed angle, then re-fetch the selected product to verify current stock and price. Generic gifting matches should normally be skipped unless the article provides useful evidence. If no defensible match remains, skip that day's campaign rather than forcing a recommendation.
 
 ## Important catalogue limitations
 
