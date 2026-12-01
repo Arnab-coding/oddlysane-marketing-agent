@@ -16,23 +16,45 @@ python -m venv .venv
 pip install -r requirements.txt
 Copy-Item .env.example .env
 python main.py
-pytest -q
+python -m pytest -q
 ```
 
 Review `reports/discovery.json`, `logs/crawler.log`, and `data/oddlysane.db`.
 
-### Important limitations
+## Phase 2 — Indian market and competitor signal discovery
 
-- The website's technology and product-data interface have not yet been verified from this environment. Do not assume a CMS, API, or URL pattern.
-- Run from a machine that can reach the site and compare extracted rows with actual product pages before relying on the catalogue.
+The research module uses public Google News RSS search feeds. It does not require an API key or additional Python package.
+
+```powershell
+python -m research.trend_research
+```
+
+Optional: change the discovery window (1–90 days):
+
+```powershell
+python -m research.trend_research --days 14
+```
+
+Edit `research/sources.json` to change search queries, category tags, or competitor names. Results are saved to `reports/trend_signals.json`.
+
+### Research safeguards
+
+- RSS headlines are **discovery leads**, not proof of a market-wide trend.
+- Open the original article and verify its publication date, evidence, geography and context before using it in a campaign.
+- Competitor feeds capture publicly indexed coverage, not every competitor ad or promotion.
+- This module does not scrape competitor product pages, log in, bypass CAPTCHA, defeat access controls, or call undocumented APIs.
+- A signal with no reliable publication date is retained but should be manually verified before use.
+
+## Important catalogue limitations
+
+- The website's technology and product-data interface have not been verified from this environment. Do not assume a CMS, API, or URL pattern.
+- Run the crawler from a machine that can reach the site and compare extracted rows with actual product pages before relying on the catalogue.
 - Missing price or stock data means **unknown**; it must never be interpreted as in-stock.
-- The crawler does not log in, bypass CAPTCHA, defeat access controls, or crawl URLs disallowed by robots.txt.
-- It does not call undocumented APIs automatically.
-- No marketing image generation, competitor agent, Gmail delivery, or scheduled job is active yet.
+- Product eligibility is based on the latest local crawl snapshot, not a live stock guarantee. Re-fetch and verify a selected product before preparing the final campaign.
 
 ## Planned phases
 
-1. Catalogue discovery and validation (current).
+1. Catalogue discovery and validation.
 2. Indian competitor and trend intelligence using permitted public sources.
 3. Product-to-trend matching with eligibility/stock checks.
 4. Campaign copy and image preparation.
