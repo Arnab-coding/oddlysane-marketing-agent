@@ -1,12 +1,13 @@
-"""Match discovered market signals to currently eligible OddlySane products.
+"""Match public market signals to currently eligible OddlySane products.
 
-The ranking is a transparent heuristic shortlist, not an AI claim that a trend
-is proven. Human review and a fresh product re-fetch remain mandatory.
+This is a conservative topical-fit shortlist, not a trend or sales predictor.
+A broad RSS feed category is never sufficient by itself: the article headline
+must contain a product-relevant topic. Human review and a fresh product re-fetch
+remain mandatory.
 """
 import json
 import re
 import sqlite3
-from collections import Counter
 from pathlib import Path
 
 from campaign_eligibility import audit_catalogue
@@ -16,59 +17,87 @@ ROOT = Path(__file__).resolve().parent
 SIGNALS_FILE = ROOT / "reports" / "trend_signals.json"
 OUTPUT_FILE = ROOT / "reports" / "campaign_matches.json"
 
-CATEGORY_RULES = {
-    "apparel": {
-        "product_terms": ("t shirt", "tshirt", "polo", "shirt", "top", "crop", "jogger", "trouser", "pant", "gown", "dress", "hoodie", "kurta", "clothing", "apparel"),
-        "signal_terms": ("fashion", "apparel", "clothing", "garment", "wardrobe", "streetwear", "casualwear", "sustainable fashion", "fast fashion"),
-    },
-    "ethnic_wear": {
-        "product_terms": ("saree", "sari", "paithani", "ethnic", "embroidered", "dupatta", "lehenga", "kurti"),
-        "signal_terms": ("ethnic", "saree", "sari", "wedding", "festive", "occasion wear", "traditional wear", "jewellery"),
-    },
-    "home_lifestyle": {
-        "product_terms": ("mug", "cup", "vacuum", "bottle", "home", "decor", "tea", "chai", "husk", "umbrella", "gift"),
-        "signal_terms": ("home", "lifestyle", "gifting", "gift", "tea", "fragrance", "decor", "kitchen", "drinkware", "holiday"),
-    },
+# Product families are intentionally narrower than the RSS feed categories.
+PRODUCT_INTENTS = {
+    "ethnic_occasion": (
+        "saree", "sari", "paithani", "ethnic wear", "occasion wear",
+        "wedding wear", "festive wear", "traditional wear", "lehenga",
+        "kurti", "embroidered gown", "dupatta set"
+    ),
+    "casual_apparel": (
+        "t shirt", "tshirt", "polo", "crop top", "streetwear",
+        "casualwear", "athleisure", "everyday wear", "apparel basics"
+    ),
+    "drinkware_gifting": (
+        "mug", "mugs", "cup", "cups", "drinkware", "tea set",
+        "chai cups", "kitchenware", "drinkware gifts"
+    ),
+    "umbrella_weather": (
+        "umbrella", "umbrellas", "monsoon", "rainy season", "rainwear"
+    ),
 }
+
+# Terms that indicate an article is generic/editorial rather than a useful
+# product-demand signal. They are not automatically rejected if a direct
+# product-intent phrase is also present.
+GENERIC_ONLY_TERMS = (
+    "top 10", "best brands", "market size", "share", "forecast report",
+    "state of fashion", "tech gifts", "fast fashion", "sustainable fashion"
+)
 
 STOP_WORDS = {
     "and", "with", "for", "the", "of", "in", "on", "a", "an", "to",
-    "mens", "mens", "women", "womens", "kids", "boys", "girls",
+    "mens", "men", "women", "womens", "kids", "boys", "girls",
     "premium", "regular", "piece", "pieces", "gsm", "half", "sleeve",
     "short", "long", "neck", "collar", "copy"
 }
 
+COLOUR_WORDS = {
+    "black", "white", "red", "blue", "navy", "sky", "green", "bottle",
+    "rama", "cream", "beige", "pink", "blush", "coral", "orange", "maroon",
+    "teal", "grey", "gray", "charcoal", "brown", "coffee", "cocoa",
+    "gold", "antique", "plum", "purple", "mauve", "dusky", "light",
+    "dark", "natural"
+}
+
 
 def normalise(text):
-    text = re.sub(r"\(copy\)", " ", str(text or ""), flags=re.I)
+    text = re.sub(r"\\(copy\\)", " ", str(text or ""), flags=re.I)
     text = re.sub(r"[^a-z0-9]+", " ", text.casefold())
     return " ".join(text.split())
 
 
 def product_category(name):
     text = normalise(name)
-    matches = []
-    for category, rules in CATEGORY_RULES.items():
-        hits = [term for term in rules["product_terms"] if term in text]
-        if hits:
-            matches.append((category, len(hits), hits))
-    if not matches:
-        return None, []
-    matches.sort(key=lambda x: x[1], reverse=True)
-    return matches[0][0], matches[0][2]
+    if any(term in text for term in ("saree", "sari", "paithani", "lehenga", "ethnic", "dupatta", "embroidered")):
+        return "ethnic_wear", ["ethnic/occasion garment"]
+    if any(term in text for term in ("mug", "cup", "vacuum", "bottle", "tea", "chai", "husk", "drinkware")):
+        return "home_lifestyle", ["drinkware/lifestyle item"]
+    if "umbrella" in text:
+        return "home_lifestyle", ["umbrella"]
+    if any(term in text for term in ("t shirt", "tshirt", "polo", "shirt", "top", "crop", "jogger", "trouser", "pant", "gown", "dress", "hoodie", "kurta", "clothing", "apparel")):
+        return "apparel", ["apparel"]
+    return None, []
+
+
+def product_intents(name):
+    text = normalise(name)
+    intents = []
+    if any(term in text for term in ("saree", "sari", "paithani", "lehenga", "ethnic", "dupatta", "embroidered", "gown", "dress", "kurti")):
+        intents.append("ethnic_occasion")
+    if any(term in text for term in ("t shirt", "tshirt", "polo", "crop top", "shirt", "jogger", "trouser", "pant", "hoodie", "kurta")):
+        intents.append("casual_apparel")
+    if any(term in text for term in ("mug", "cup", "vacuum", "bottle", "tea", "chai", "husk", "drinkware")):
+        intents.append("drinkware_gifting")
+    if "umbrella" in text:
+        intents.append("umbrella_weather")
+    return intents
 
 
 def product_family(name):
-    """Remove common colour/variant words to reduce repetitive campaign picks."""
+    """Remove common colour/variant words while retaining meaningful size/type terms."""
     tokens = normalise(name).split()
-    colour_words = {
-        "black", "white", "red", "blue", "navy", "sky", "green", "bottle",
-        "rama", "cream", "beige", "pink", "blush", "coral", "orange", "maroon",
-        "teal", "grey", "gray", "charcoal", "brown", "coffee", "cocoa",
-        "gold", "antique", "plum", "purple", "mauve", "dusky", "light",
-        "dark", "natural", "husk"
-    }
-    kept = [t for t in tokens if t not in colour_words and t not in STOP_WORDS]
+    kept = [token for token in tokens if token not in COLOUR_WORDS and token not in STOP_WORDS]
     return " ".join(kept) or " ".join(tokens)
 
 
@@ -84,69 +113,88 @@ def load_catalogue_rows():
 
 
 def signal_category(signal):
+    """Return the broad feed category for diagnostics only, never as proof of fit."""
     category = signal.get("category")
-    if category in CATEGORY_RULES:
-        return category
+    return category if category in {"apparel", "ethnic_wear", "home_lifestyle"} else None
+
+
+def signal_intents(signal):
     title = normalise(signal.get("title", ""))
-    scored = []
-    for candidate, rules in CATEGORY_RULES.items():
-        score = sum(1 for term in rules["signal_terms"] if normalise(term) in title)
-        if score:
-            scored.append((candidate, score))
-    if not scored:
-        return None
-    return sorted(scored, key=lambda x: x[1], reverse=True)[0][0]
+    found = []
+    for intent, terms in PRODUCT_INTENTS.items():
+        if any(normalise(term) in title for term in terms):
+            found.append(intent)
+    # General gifting can support drinkware as a weak use-case, but cannot
+    # support unrelated lifestyle items such as umbrellas.
+    if not found and any(term in title for term in ("gifting", "gifts", "gift ideas", "gift guide")):
+        found.append("generic_gifting")
+    return found
 
 
 def score_match(signal, product):
     category, product_hits = product_category(product.get("product_name"))
-    expected = signal_category(signal)
-    if not category or not expected or category != expected:
+    intents = product_intents(product.get("product_name"))
+    article_intents = signal_intents(signal)
+    if not category or not intents or not article_intents:
+        return None
+
+    direct = sorted(set(intents) & set(article_intents))
+    generic_gift_fit = "drinkware_gifting" in intents and "generic_gifting" in article_intents
+    if not direct and not generic_gift_fit:
         return None
 
     title = normalise(signal.get("title", ""))
-    matched_terms = [
-        term for term in CATEGORY_RULES[category]["signal_terms"]
-        if normalise(term) in title
-    ]
-    # Product-specific lexical overlap adds relevance beyond the broad feed tag.
-    title_tokens = set(title.split())
     product_tokens = {
         token for token in normalise(product.get("product_name")).split()
-        if len(token) > 2 and token not in STOP_WORDS
+        if len(token) > 2 and token not in STOP_WORDS and token not in COLOUR_WORDS
     }
-    overlap = sorted(title_tokens & product_tokens)
-    score = 45 + min(25, len(matched_terms) * 8) + min(20, len(overlap) * 10)
-    score = min(score, 90)
+    overlap = sorted(set(title.split()) & product_tokens)
+
+    # Direct subcategory relevance earns the base score. Generic gifting is
+    # deliberately capped at low confidence and cannot be promoted by overlap.
+    if direct:
+        score = 58 + min(18, len(direct) * 8) + min(12, len(overlap) * 4)
+        reasons = ["article headline contains a matching product-use/category signal"]
+        if overlap:
+            reasons.append("shared product/article terms: " + ", ".join(overlap))
+    else:
+        score = 48
+        reasons = ["generic gifting context only; no direct product-category demand signal"]
+
     if not signal.get("published_at"):
-        score -= 10
+        score -= 8
+        reasons.append("publication date unavailable; verify manually")
     if not signal.get("publisher"):
-        score -= 5
+        score -= 3
+        reasons.append("publisher unavailable")
+    if any(term in title for term in GENERIC_ONLY_TERMS) and not direct:
+        score = min(score, 48)
+
+    score = max(0, min(score, 88))
+    confidence = "high" if direct and score >= 76 else "medium" if direct and score >= 65 else "low"
     return {
-        "score": max(score, 0),
-        "confidence": "medium" if score >= 65 else "low",
+        "score": score,
+        "confidence": confidence,
         "category": category,
-        "matched_signal_terms": matched_terms,
+        "product_intents": intents,
+        "signal_intents": article_intents,
+        "direct_intent_match": bool(direct),
+        "matched_intents": direct,
         "product_title_overlap": overlap,
         "product_category_terms": product_hits,
+        "reasons": reasons,
     }
 
 
 def build_matches(signals, products, limit=3):
     candidates = []
     for signal in signals:
-        category = signal_category(signal)
-        if not category:
-            continue
         for product in products:
             result = score_match(signal, product)
             if not result:
                 continue
-            candidates.append({
-                "signal": signal,
-                "product": product,
-                "match": result
-            })
+            candidates.append({"signal": signal, "product": product, "match": result})
+
     candidates.sort(
         key=lambda row: (
             row["match"]["score"],
@@ -155,7 +203,6 @@ def build_matches(signals, products, limit=3):
         reverse=True
     )
 
-    # Keep the shortlist varied: one product family and one signal per result.
     selected, used_families, used_signals = [], set(), set()
     for candidate in candidates:
         family = product_family(candidate["product"]["product_name"])
@@ -178,7 +225,6 @@ def main():
     eligible, rejected = audit_catalogue()
     eligible_products = [item for item, _ in eligible]
 
-    # Eligibility audit is the authoritative filter for the current local snapshot.
     matches = build_matches(signals, eligible_products, limit=10)
     report = {
         "generated_at": signals_doc.get("generated_at"),
@@ -202,15 +248,16 @@ def main():
                 "image_url": item["product"].get("image_url"),
                 "last_checked": item["product"].get("last_checked"),
                 "match_reasons": item["match"],
-                "review_note": "Heuristic relevance only. Verify the original article and re-fetch product stock and price before campaign approval."
+                "review_note": "Topical fit only. Read the original article and re-fetch live product stock and price before campaign approval."
             }
             for item in matches
         ],
         "limitations": [
-            "A feed category is a broad topical label, not evidence of consumer demand.",
-            "Scores rank topical fit only; they are not trend-strength or sales predictions.",
-            "Competitor feed headlines are not a complete record of competitor activity.",
-            "Only products passing the local eligibility audit are considered; this is not live stock verification."
+            "Broad RSS feed categories are diagnostic labels only and cannot create a match.",
+            "A headline must contain a matching product subcategory or use-case signal.",
+            "Generic gifting matches are low-confidence suggestions, not demand evidence.",
+            "Scores are topical-fit heuristics, not trend-strength or sales predictions.",
+            "Only products passing the local snapshot audit are considered; this is not live stock verification."
         ]
     }
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
