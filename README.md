@@ -89,6 +89,18 @@ This creates `reports/campaign_drafts.json`. It:
 
 The captions are deliberately conservative templates, not AI-generated marketing claims. Review the product page, source article, image and caption before use. This step does not generate images, send email, or publish to Facebook.
 
+## Phase 5 — one-command daily preparation
+
+Once the individual phases have been tested, run the complete preparation sequence with:
+
+```powershell
+python daily_pipeline.py
+```
+
+The runner executes the catalogue crawl, market research, product matching, live verification and draft preparation in order. It checks that each phase writes a fresh report, stops if a required phase fails, and records the outcome in `reports/daily_pipeline.json`. A day with no direct product matches is allowed; the system should not force a campaign. If market research returns no signals, or live verification cannot check the current shortlist, the run stops rather than relying on stale data.
+
+This is a local preparation pipeline only. It does not email the campaign pack, generate the final promotional image, or publish to Facebook. Run it manually for now; Windows Task Scheduler and Gmail OAuth will be configured only after the pipeline is stable.
+
 ## Important catalogue limitations
 
 - The website's technology and product-data interface have not been verified from this environment. Do not assume a CMS, API, or URL pattern.
