@@ -64,7 +64,7 @@ const el = (tag, attrs={}, text='') => {
   const node=document.createElement(tag);
   for (const [key,value] of Object.entries(attrs)) {
     if (key==='className') node.className=value;
-    else if (key==='href' || key==='src' || key==='target' || key==='rel' || key==='type' || key==='aria-label') node.setAttribute(key,value);
+    else if (key==='href' || key==='src' || key==='target' || key==='rel' || key==='type' || key==='aria-label' || key==='download') node.setAttribute(key,value);
   }
   if (text) node.textContent=text;
   return node;
