@@ -4,6 +4,7 @@ This orchestrator refreshes local reports only. It does not send email, generate
 images, or publish to Facebook. A failed or incomplete phase stops the run.
 """
 import json
+import os
 import subprocess
 import sys
 import time
@@ -55,10 +56,15 @@ def run_pipeline(root=ROOT, steps=STEPS, runner=subprocess.run, clock=time.time_
     results = []
     success = True
 
+    # Child scripts may print symbols such as ₹. Force UTF-8 for their console
+    # streams so Windows' legacy cp1252 console encoding cannot abort a phase.
+    child_env = os.environ.copy()
+    child_env["PYTHONIOENCODING"] = "utf-8"
+
     for name, command, output_name in steps:
         output_path = reports / output_name
         previous_mtime = output_path.stat().st_mtime_ns if output_path.exists() else 0
-        step_started_ns = clock()
+        clock()
         print(f"\n=== {name.replace('_', ' ').title()} ===", flush=True)
         try:
             completed = runner(
@@ -69,6 +75,7 @@ def run_pipeline(root=ROOT, steps=STEPS, runner=subprocess.run, clock=time.time_
                 encoding="utf-8",
                 errors="replace",
                 timeout=900,
+                env=child_env,
             )
             stdout = completed.stdout or ""
             stderr = completed.stderr or ""
@@ -104,7 +111,7 @@ def run_pipeline(root=ROOT, steps=STEPS, runner=subprocess.run, clock=time.time_
     run_report = reports / "daily_pipeline.json"
     run_report.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\nPipeline {summary['status']}. Completed steps: {summary['steps_completed']}/{len(steps)}")
-    print(f"Run summary: reports/daily_pipeline.json")
+    print("Run summary: reports/daily_pipeline.json")
     print("No email was sent and nothing was published to Facebook.")
     return 0 if success else 1
 
