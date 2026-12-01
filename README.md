@@ -57,10 +57,11 @@ The matcher:
 - Considers only products passing the local stock/price/image/freshness eligibility audit.
 - Groups colour variants while retaining meaningful product distinctions such as cup capacity.
 - Requires the article headline to contain a product-relevant subcategory or use-case signal; a broad RSS feed category alone cannot create a match.
-- Treats generic gifting context as low-confidence and limits it to plausible gift products such as drinkware.
-- Produces up to 10 candidate matches in `reports/campaign_matches.json`, with explicit match reasons and confidence.
+- Includes only direct product-category matches in the campaign shortlist.
+- Separates generic gifting ideas into `generic_gifting_watchlist` in the same JSON report; these are inspiration only and are not sent to live verification or the campaign queue.
+- Produces up to 10 direct candidate matches in `reports/campaign_matches.json`, with explicit match reasons and confidence.
 
-The score is a **topical-fit heuristic**, not proof of trend strength, purchase intent, or likely sales. Direct product-intent matches are still only research leads: open the original article and product page, check whether the article actually supports the proposed angle, then re-fetch the selected product to verify current stock and price. Generic gifting matches should normally be skipped unless the article provides useful evidence. If no defensible match remains, skip that day's campaign rather than forcing a recommendation.
+The score is a **topical-fit heuristic**, not proof of trend strength, purchase intent, or likely sales. Direct product-intent matches are still only research leads: open the original article and product page, check whether the article actually supports the proposed angle, then re-fetch the selected product to verify current stock and price. Generic gifting suggestions are excluded from campaign candidates unless future research establishes a direct product connection. If no defensible match remains, skip that day's campaign rather than forcing a recommendation.
 
 Before preparing any campaign creative, run the live product check:
 
