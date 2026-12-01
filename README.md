@@ -62,6 +62,14 @@ The matcher:
 
 The score is a **topical-fit heuristic**, not proof of trend strength, purchase intent, or likely sales. Direct product-intent matches are still only research leads: open the original article and product page, check whether the article actually supports the proposed angle, then re-fetch the selected product to verify current stock and price. Generic gifting matches should normally be skipped unless the article provides useful evidence. If no defensible match remains, skip that day's campaign rather than forcing a recommendation.
 
+Before preparing any campaign creative, run the live product check:
+
+```powershell
+python campaign_verifier.py
+```
+
+This re-fetches only the shortlisted OddlySane product pages, respects the site's robots policy and request delay, and writes `reports/campaign_verification.json`. A product is marked `verified_eligible` only when the live page exposes a valid name, positive price, image, product URL, and explicit Schema.org `InStock` status. Missing or ambiguous stock metadata fails closed. Price changes are flagged for review. The check is read-only: it does not change the catalogue, email anyone, or publish to Facebook. A live metadata check is still not a guarantee that checkout inventory will remain available.
+
 ## Important catalogue limitations
 
 - The website's technology and product-data interface have not been verified from this environment. Do not assume a CMS, API, or URL pattern.
