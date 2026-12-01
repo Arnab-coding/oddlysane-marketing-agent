@@ -62,7 +62,7 @@ COLOUR_WORDS = {
 
 
 def normalise(text):
-    text = re.sub(r"\\(copy\\)", " ", str(text or ""), flags=re.I)
+    text = re.sub(r"\(copy\)", " ", str(text or ""), flags=re.I)
     text = re.sub(r"[^a-z0-9]+", " ", text.casefold())
     return " ".join(text.split())
 
