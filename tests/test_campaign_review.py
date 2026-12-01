@@ -7,7 +7,7 @@ def test_review_page_contains_product_and_manual_approval_controls():
             "product_name": "Pink Saree",
             "product_url": "https://oddlysane.org/product/pink-saree",
             "product_image_url": "https://cdn.example/saree.jpg",
-            "live_listed_price_for_reviewer": "₹2,500.00",
+            "live_listed_price_for_reviewer": "₹2,500.00",\n            "price_verified_at": "2026-12-02T09:00:00+05:30",
             "facebook_caption_draft": "A festive look",
             "creative_brief": "Keep the product unchanged",
             "review_checklist": ["Check live price", "Read source article"],
@@ -20,7 +20,7 @@ def test_review_page_contains_product_and_manual_approval_controls():
         }]
     }
     html = build_review_html(report)
-    assert "Pink Saree" in html
+    assert "Pink Saree" in html\n    assert "Price found in product page data" in html\n    assert "not a guaranteed checkout price" in html
     assert "Check live price" in html
     assert "Export reviewed campaign JSON" in html
     assert "publishing_performed:false" in html
