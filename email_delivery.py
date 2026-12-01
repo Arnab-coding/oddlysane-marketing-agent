@@ -135,8 +135,12 @@ def main(argv=None):
     if not recipient:
         raise SystemExit("Set CAMPAIGN_EMAIL_TO in your local .env file first.")
 
-    review_html = REVIEW_FILE if REVIEW_FILE.is_file() else None
-    message = build_email(report, recipient, review_html=review_html)
+    # Rebuild the attached review page from this exact draft report so the
+    # email cannot accidentally carry yesterday's review board.
+    from campaign_review import build_review_html
+    REVIEW_FILE.parent.mkdir(parents=True, exist_ok=True)
+    REVIEW_FILE.write_text(build_review_html(report), encoding="utf-8")
+    message = build_email(report, recipient, review_html=REVIEW_FILE)
     print(f"Prepared review email for {recipient}")
     print(f"Campaign candidates: {len(report.get('drafts', []))}")
     print(f"HTML review attachment: {'yes' if review_html else 'no'}")
