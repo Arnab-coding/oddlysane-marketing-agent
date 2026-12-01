@@ -122,7 +122,7 @@ Never commit credentials, OAuth tokens, cookies, customer data, or `.env`.
 
 ## Local campaign review board
 
-After a successful daily preparation run, create the review page:
+To create or refresh the review page, run the command below. It first re-fetches the matched product pages, rebuilds the verification and draft reports, and then creates the review page. An internet connection is required:
 
 ```powershell
 python campaign_review.py
