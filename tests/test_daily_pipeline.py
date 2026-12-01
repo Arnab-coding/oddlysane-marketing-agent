@@ -41,7 +41,7 @@ def test_pipeline_stops_after_failed_step_and_writes_summary(tmp_path):
     calls = []
 
     def fake_runner(command, **kwargs):
-        calls.append(command)
+        calls.append((command, kwargs))
         return SimpleNamespace(returncode=1, stdout="", stderr="network failure")
 
     steps = [
@@ -51,6 +51,7 @@ def test_pipeline_stops_after_failed_step_and_writes_summary(tmp_path):
     result = run_pipeline(root=tmp_path, steps=steps, runner=fake_runner, clock=lambda: 10)
     assert result == 1
     assert len(calls) == 1
+    assert calls[0][1]["env"]["PYTHONIOENCODING"] == "utf-8"
     summary = json.loads((reports / "daily_pipeline.json").read_text(encoding="utf-8"))
     assert summary["status"] == "stopped"
     assert summary["steps"][0]["status"] == "failed"
@@ -81,8 +82,10 @@ def test_pipeline_rejects_stale_output_report(tmp_path):
 def test_pipeline_accepts_fresh_valid_phase_report(tmp_path):
     reports = tmp_path / "reports"
     reports.mkdir()
+    captured = {}
 
     def fake_runner(command, **kwargs):
+        captured.update(kwargs)
         (reports / "discovery.json").write_text(
             json.dumps({"sitemaps": ["https://example.com/sitemap.xml"]}),
             encoding="utf-8",
@@ -96,6 +99,7 @@ def test_pipeline_accepts_fresh_valid_phase_report(tmp_path):
         clock=lambda: 1,
     )
     assert result == 0
+    assert captured["env"]["PYTHONIOENCODING"] == "utf-8"
     summary = json.loads((reports / "daily_pipeline.json").read_text(encoding="utf-8"))
     assert summary["status"] == "completed"
     assert summary["steps_completed"] == 1
