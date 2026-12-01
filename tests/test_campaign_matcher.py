@@ -1,4 +1,6 @@
-from campaign_matcher import product_category, product_family, score_match, build_matches
+from campaign_matcher import (
+    product_category, product_family, product_intents, score_match, build_matches
+)
 
 
 def test_product_category_detects_apparel_and_ethnic_and_lifestyle():
@@ -7,30 +9,83 @@ def test_product_category_detects_apparel_and_ethnic_and_lifestyle():
     assert product_category("Blue Mini Stainless Steel Vacuum Mug")[0] == "home_lifestyle"
 
 
-def test_product_family_groups_colour_variants():
+def test_product_family_groups_colour_variants_but_keeps_product_type():
     a = "Black Mens Premium Cotton 270 GSM Half Sleeve Polo T Shirt"
     b = "Bottle Green Mens Premium Cotton 270 GSM Half Sleeve Polo T Shirt"
     assert product_family(a) == product_family(b)
+    assert product_family("Charcoal Husk Chai 4 Piece Cups 140ml") != product_family(
+        "Charcoal Husk Chai 4 Piece Cups 85ml"
+    )
 
 
-def test_signal_product_match_requires_same_category():
+def test_product_intents_separate_umbrellas_from_drinkware():
+    assert "umbrella_weather" in product_intents("Black Portable 3 Fold Umbrella")
+    assert "drinkware_gifting" in product_intents("Blue Mini Stainless Steel Vacuum Mug")
+
+
+def test_signal_product_match_requires_direct_subcategory_relevance():
     signal = {
         "category": "ethnic_wear",
-        "title": "Indian wedding ethnic wear trends",
+        "title": "The Festive Season Bling Boosts India's Ethnic Wear Demands",
         "published_at": "2026-12-01T10:00:00+00:00",
         "publisher": "Example News"
     }
-    saree = {"product_name": "Coral Orange Premium Tissue Brocade Saree"}
+    gown = {"product_name": "Dusky Mauve Pink Embroidered Maxi Gown and Dupatta Set"}
     mug = {"product_name": "Blue Mini Stainless Steel Vacuum Mug"}
-    assert score_match(signal, saree) is not None
+    assert score_match(signal, gown) is not None
     assert score_match(signal, mug) is None
 
 
-def test_build_matches_avoids_duplicate_families():
+def test_feed_category_alone_does_not_create_a_match():
+    signal = {
+        "category": "home_lifestyle",
+        "title": "Indian Fragrance, Tea, Jewelry and Home Brands Join Walmart's Holiday Lineup",
+        "published_at": "2026-12-01T10:00:00+00:00",
+        "publisher": "Example News"
+    }
+    umbrella = {"product_name": "Black Portable 3 Fold Umbrella"}
+    assert score_match(signal, umbrella) is None
+
+
+def test_generic_fashion_and_sustainability_headlines_do_not_match_specific_tops():
+    product = {"product_name": "White Womens Crop Top Shirt"}
+    generic_brand_list = {
+        "category": "apparel",
+        "title": "Top 10 Best Clothing Brands In India In 2027",
+        "published_at": "2026-12-01T10:00:00+00:00",
+        "publisher": "Example News"
+    }
+    sustainability = {
+        "category": "apparel",
+        "title": "Sustainable Fashion Market Size Share Forecast Report",
+        "published_at": "2026-12-01T10:00:00+00:00",
+        "publisher": "Example News"
+    }
+    assert score_match(generic_brand_list, product) is None
+    assert score_match(sustainability, product) is None
+
+
+def test_generic_gifting_is_low_confidence_and_limited_to_giftable_drinkware():
+    signal = {
+        "category": "home_lifestyle",
+        "title": "Top Employee Gifting Platforms in India",
+        "published_at": "2026-12-01T10:00:00+00:00",
+        "publisher": "Example News"
+    }
+    mug = {"product_name": "Charcoal Arbor Craft 4 Piece Mugs 440ml"}
+    umbrella = {"product_name": "Black Portable 3 Fold Umbrella"}
+    match = score_match(signal, mug)
+    assert match is not None
+    assert match["confidence"] == "low"
+    assert match["score"] <= 48
+    assert score_match(signal, umbrella) is None
+
+
+def test_build_matches_avoids_duplicate_families_and_signals():
     signals = [
-        {"category":"apparel", "title":"India apparel fashion trends", "url":"https://example.com/1",
+        {"category":"apparel", "title":"India polo t shirt fashion trends", "url":"https://example.com/1",
          "published_at":"2026-12-01T10:00:00+00:00", "publisher":"Example"},
-        {"category":"apparel", "title":"India clothing fashion update", "url":"https://example.com/2",
+        {"category":"apparel", "title":"India casualwear polo update", "url":"https://example.com/2",
          "published_at":"2026-12-01T09:00:00+00:00", "publisher":"Example"},
     ]
     products = [
