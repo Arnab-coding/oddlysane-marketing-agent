@@ -83,7 +83,7 @@ function render(){
     const checkedAt=draft.price_verified_at ? new Date(draft.price_verified_at) : null;
     const checkedLabel=checkedAt && !Number.isNaN(checkedAt.getTime()) ? checkedAt.toLocaleString('en-IN') : 'verification time unavailable';
     info.append(el('div',{className:'meta'},'Price found in product page data · checked '+checkedLabel));
-    info.append(el('p',{className:'meta'},'This is the price parsed during the latest check, not a guaranteed checkout price. Confirm the amount displayed to customers on the live product page before approving or publishing.'));
+    info.append(el('p',{className:'meta'},'This is the product-page price parsed during the latest check, not a guaranteed checkout total. Tax, shipping, offers or checkout adjustments may explain a small difference from the amount shown to customers. Confirm the final customer-facing amount on the live page before approving or publishing.'));
     if(!checkedAt || (Date.now()-checkedAt.getTime())>30*60*1000){
       info.append(el('p',{className:'meta'},'⚠ This price check is over 30 minutes old or its timestamp is unavailable. Refresh the review page before relying on it.'));
     }
