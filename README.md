@@ -11,7 +11,7 @@ This initial Python crawler discovers public sitemap locations, obeys the site's
 ### Setup (Windows PowerShell)
 
 ```powershell
-py -3.12 -m venv .venv
+python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 Copy-Item .env.example .env
