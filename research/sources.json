@@ -1,0 +1,51 @@
+{
+  "description": "Google News RSS search feeds used for discovery only. Headlines are leads, not verified trend evidence.",
+  "feeds": [
+    {
+      "id": "india_apparel",
+      "label": "India apparel and affordable fashion",
+      "category": "apparel",
+      "query": "India apparel fashion consumer trends affordable fashion retail"
+    },
+    {
+      "id": "india_ethnic",
+      "label": "India ethnic and occasion wear",
+      "category": "ethnic_wear",
+      "query": "India saree ethnic wear occasion wear fashion trends"
+    },
+    {
+      "id": "india_home_lifestyle",
+      "label": "India home, gifting and lifestyle",
+      "category": "home_lifestyle",
+      "query": "India home decor gifting lifestyle retail trends"
+    },
+    {
+      "id": "myntra_apparel",
+      "label": "Myntra competitor watch",
+      "category": "apparel",
+      "competitor": "Myntra",
+      "query": "Myntra India fashion campaign apparel collection"
+    },
+    {
+      "id": "ajio_ethnic",
+      "label": "AJIO competitor watch",
+      "category": "ethnic_wear",
+      "competitor": "AJIO",
+      "query": "AJIO India ethnic wear saree fashion campaign"
+    },
+    {
+      "id": "amazon_lifestyle",
+      "label": "Amazon India lifestyle competitor watch",
+      "category": "home_lifestyle",
+      "competitor": "Amazon Fashion",
+      "query": "Amazon India lifestyle home decor fashion campaign"
+    },
+    {
+      "id": "flipkart_apparel",
+      "label": "Flipkart Fashion competitor watch",
+      "category": "apparel",
+      "competitor": "Flipkart Fashion",
+      "query": "Flipkart Fashion India apparel campaign trends"
+    }
+  ]
+}
