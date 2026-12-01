@@ -136,7 +136,7 @@ The review page runs locally in your browser; product images load from OddlySane
 
 ## Optional Gmail delivery (manual opt-in)
 
-The pipeline can prepare a daily review email for your own inbox. Gmail sending is deliberately separate from the data pipeline and is **dry-run by default**. It attaches the local HTML review board when available; it does not publish to Facebook.
+The pipeline can prepare a daily review email for your own inbox. Gmail sending is deliberately separate from the data pipeline and is **dry-run by default**. It rebuilds and attaches the HTML review board from the current draft report before sending, so it cannot accidentally attach an older review page; it does not publish to Facebook.
 
 1. Copy `.env.example` to `.env` and set `CAMPAIGN_EMAIL_TO` to your own email address.
 2. In Google Cloud Console, create an OAuth client for a **Desktop app**, enable the Gmail API, and download its client JSON as `credentials.json` into the project folder. Keep this file private; it is excluded from Git.
