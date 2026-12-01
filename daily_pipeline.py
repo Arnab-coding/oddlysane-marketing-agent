@@ -60,7 +60,7 @@ def run_pipeline(root=ROOT, steps=STEPS, runner=subprocess.run, clock=time.time_
         output_path = reports / output_name
         previous_mtime = output_path.stat().st_mtime_ns if output_path.exists() else 0
         step_started_ns = clock()
-        print(f"\\n=== {name.replace('_', ' ').title()} ===", flush=True)
+        print(f"\n=== {name.replace('_', ' ').title()} ===", flush=True)
         try:
             completed = runner(
                 command,
@@ -74,9 +74,9 @@ def run_pipeline(root=ROOT, steps=STEPS, runner=subprocess.run, clock=time.time_
             stdout = completed.stdout or ""
             stderr = completed.stderr or ""
             if stdout:
-                print(stdout, end="" if stdout.endswith("\\n") else "\\n", flush=True)
+                print(stdout, end="" if stdout.endswith("\n") else "\n", flush=True)
             if stderr:
-                print(stderr, end="" if stderr.endswith("\\n") else "\\n", file=sys.stderr, flush=True)
+                print(stderr, end="" if stderr.endswith("\n") else "\n", file=sys.stderr, flush=True)
             if completed.returncode != 0:
                 raise RuntimeError(f"command exited with code {completed.returncode}")
             if not output_path.exists() or output_path.stat().st_mtime_ns <= previous_mtime:
@@ -103,7 +103,7 @@ def run_pipeline(root=ROOT, steps=STEPS, runner=subprocess.run, clock=time.time_
         "note": "Local preparation only. Review all reports manually; no email or social publishing occurred.",
     }
     RUN_REPORT.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"\\nPipeline {summary['status']}. Completed steps: {summary['steps_completed']}/{len(steps)}")
+    print(f"\nPipeline {summary['status']}. Completed steps: {summary['steps_completed']}/{len(steps)}")
     print(f"Run summary: reports/daily_pipeline.json")
     print("No email was sent and nothing was published to Facebook.")
     return 0 if success else 1
