@@ -1,0 +1,1 @@
+"""OddlySane catalogue discovery package."""
