@@ -23,8 +23,9 @@ STEPS = [
 ]
 
 
-def _validate_report(step_name, report_path):
+def _validate_report(step_name, report_path, reports_dir=None):
     """Validate phase-specific output; zero matches are valid, zero signals are not."""
+    reports_dir = Path(reports_dir) if reports_dir is not None else Path(report_path).parent
     try:
         data = json.loads(report_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -36,7 +37,7 @@ def _validate_report(step_name, report_path):
         return False, "no market signals were collected"
     if step_name == "live_verification":
         expected = None
-        matches_path = REPORTS / "campaign_matches.json"
+        matches_path = reports_dir / "campaign_matches.json"
         try:
             expected = len(json.loads(matches_path.read_text(encoding="utf-8")).get("matches", []))
         except (OSError, json.JSONDecodeError) as exc:
