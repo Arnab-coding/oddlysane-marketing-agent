@@ -98,3 +98,19 @@ def test_build_matches_avoids_duplicate_families_and_signals():
 
 def test_normalise_removes_copy_suffix_cleanly():
     assert normalise("Dusky Mauve Embroidered Gown (Copy)") == "dusky mauve embroidered gown"
+
+
+def test_embroidered_western_crop_top_is_not_assumed_ethnic_wear():
+    assert product_category("Beige Western Women Diamond Embroidered CropTop")[0] == "apparel"
+    assert "ethnic_occasion" not in product_intents("Beige Western Women Diamond Embroidered CropTop")
+
+
+def test_technology_gift_roundup_does_not_match_drinkware():
+    tech_gifts = {
+        "category": "home_lifestyle",
+        "title": "The 40 Hottest Tech Gifts of 2026",
+        "published_at": "2026-12-01T10:00:00+00:00",
+        "publisher": "Example Magazine"
+    }
+    mug = {"product_name": "Charcoal Husk Chai 4 Piece Cups 140ml"}
+    assert score_match(tech_gifts, mug) is None
