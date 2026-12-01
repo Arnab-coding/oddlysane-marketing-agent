@@ -69,7 +69,7 @@ def normalise(text):
 
 def product_category(name):
     text = normalise(name)
-    if any(term in text for term in ("saree", "sari", "paithani", "lehenga", "ethnic", "dupatta", "embroidered")):
+    if any(term in text for term in ("saree", "sari", "paithani", "lehenga", "ethnic", "dupatta", "kurti")):
         return "ethnic_wear", ["ethnic/occasion garment"]
     if any(term in text for term in ("mug", "cup", "vacuum", "bottle", "tea", "chai", "husk", "drinkware")):
         return "home_lifestyle", ["drinkware/lifestyle item"]
@@ -83,7 +83,7 @@ def product_category(name):
 def product_intents(name):
     text = normalise(name)
     intents = []
-    if any(term in text for term in ("saree", "sari", "paithani", "lehenga", "ethnic", "dupatta", "gown", "dress", "kurti")):
+    if any(term in text for term in ("saree", "sari", "paithani", "lehenga", "ethnic", "dupatta", "kurti")):
         intents.append("ethnic_occasion")
     if any(term in text for term in ("t shirt", "tshirt", "polo", "crop top", "shirt", "jogger", "trouser", "pant", "hoodie", "kurta")):
         intents.append("casual_apparel")
