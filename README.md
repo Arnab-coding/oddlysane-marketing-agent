@@ -71,6 +71,24 @@ python campaign_verifier.py
 
 This re-fetches only the shortlisted OddlySane product pages, respects the site's robots policy and request delay, and writes `reports/campaign_verification.json`. A product is marked `verified_eligible` only when the live page exposes a valid name, positive price, image, product URL, and explicit Schema.org `InStock` status. Missing or ambiguous stock metadata fails closed. Price changes are flagged for review. The check is read-only: it does not change the catalogue, email anyone, or publish to Facebook. A live metadata check is still not a guarantee that checkout inventory will remain available.
 
+## Phase 4 — conservative campaign draft preparation
+
+After the matcher and live verifier have completed successfully, run:
+
+```powershell
+python campaign_drafter.py
+```
+
+This creates `reports/campaign_drafts.json`. It:
+- Drafts copy only for direct matches with a successful live verification for the exact product URL.
+- Uses the live product name, image URL and listed price for the review pack.
+- Keeps the price out of public caption copy and flags any price change for manual review.
+- Keeps the research article as an internal review reference; it does not imply that the publisher endorses OddlySane.
+- Produces a product-faithful image-generation brief, not an image.
+- Marks every draft `draft_only` and `approved_for_publishing: false`.
+
+The captions are deliberately conservative templates, not AI-generated marketing claims. Review the product page, source article, image and caption before use. This step does not generate images, send email, or publish to Facebook.
+
 ## Important catalogue limitations
 
 - The website's technology and product-data interface have not been verified from this environment. Do not assume a CMS, API, or URL pattern.
