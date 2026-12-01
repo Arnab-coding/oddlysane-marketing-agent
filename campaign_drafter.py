@@ -101,6 +101,7 @@ def build_campaign_drafts(matches_report, verification_report, generated_at=None
             "product_url": url,
             "product_image_url": live_image,
             "live_listed_price_for_reviewer": live_price,
+            "price_verified_at": check.get("verified_at"),
             "price_changed_since_catalogue_snapshot": price_changed,
             "price_review_required": price_changed,
             "match_confidence": match.get("confidence"),
