@@ -130,5 +130,5 @@ python campaign_review.py
 
 Open `reports/campaign_review.html` in your browser. The page displays the authentic product image, live-listed price for review, product link, research source, editable Facebook caption and editable creative brief. Work through the checklist for each candidate. A campaign can be marked human-approved only after every checklist item is checked. Exporting creates `campaign_reviewed.json` in your browser's Downloads folder.
 
-The review page is self-contained and runs locally. It does not upload your drafts, generate the final promotional image, send email, or publish to Facebook. Approval records permission for you to publish manually; it does not trigger publication. Keep the exported review file local and do not commit it to the public repository.
+The review page runs locally in your browser; product images load from OddlySane's image CDN, so an internet connection is needed to display them. Your draft data is not uploaded. The page does not generate the final promotional image, send email, or publish to Facebook. Approval records permission for you to publish manually; it does not trigger publication. Keep the exported review file local and do not commit it to the public repository.
 
