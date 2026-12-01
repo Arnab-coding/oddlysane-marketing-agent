@@ -132,3 +132,16 @@ Open `reports/campaign_review.html` in your browser. The page displays the authe
 
 The review page runs locally in your browser; product images load from OddlySane's image CDN, so an internet connection is needed to display them. Your draft data is not uploaded. The page does not generate the final promotional image, send email, or publish to Facebook. Approval records permission for you to publish manually; it does not trigger publication. Keep the exported review file local and do not commit it to the public repository.
 
+
+
+## Optional Gmail delivery (manual opt-in)
+
+The pipeline can prepare a daily review email for your own inbox. Gmail sending is deliberately separate from the data pipeline and is **dry-run by default**. It attaches the local HTML review board when available; it does not publish to Facebook.
+
+1. Copy `.env.example` to `.env` and set `CAMPAIGN_EMAIL_TO` to your own email address.
+2. In Google Cloud Console, create an OAuth client for a **Desktop app**, enable the Gmail API, and download its client JSON as `credentials.json` into the project folder. Keep this file private; it is excluded from Git.
+3. Install dependencies with `python -m pip install -r requirements.txt`.
+4. Run `python email_delivery.py` to preview the recipient and campaign count. This does not send anything.
+5. Only when ready, run `python email_delivery.py --send`. The first run opens Google's OAuth consent flow. The local token is saved as `token.json`, which is also excluded from Git.
+
+The OAuth scope is limited to sending mail. Review the generated pack yourself; price references may differ from the final tax/shipping/offer-adjusted checkout amount. Do not schedule sending until the manual test is successful. Facebook publishing remains manual.
