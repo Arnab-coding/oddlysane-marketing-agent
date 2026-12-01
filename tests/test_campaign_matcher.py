@@ -1,5 +1,5 @@
 from campaign_matcher import (
-    product_category, product_family, product_intents, score_match, build_matches
+    normalise, product_category, product_family, product_intents, score_match, build_matches
 )
 
 
@@ -94,3 +94,7 @@ def test_build_matches_avoids_duplicate_families_and_signals():
     ]
     matches = build_matches(signals, products, limit=5)
     assert len(matches) == 1
+
+
+def test_normalise_removes_copy_suffix_cleanly():
+    assert normalise("Dusky Mauve Embroidered Gown (Copy)") == "dusky mauve embroidered gown"
