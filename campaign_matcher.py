@@ -83,7 +83,7 @@ def product_category(name):
 def product_intents(name):
     text = normalise(name)
     intents = []
-    if any(term in text for term in ("saree", "sari", "paithani", "lehenga", "ethnic", "dupatta", "embroidered", "gown", "dress", "kurti")):
+    if any(term in text for term in ("saree", "sari", "paithani", "lehenga", "ethnic", "dupatta", "gown", "dress", "kurti")):
         intents.append("ethnic_occasion")
     if any(term in text for term in ("t shirt", "tshirt", "polo", "crop top", "shirt", "jogger", "trouser", "pant", "hoodie", "kurta")):
         intents.append("casual_apparel")
@@ -120,6 +120,10 @@ def signal_category(signal):
 
 def signal_intents(signal):
     title = normalise(signal.get("title", ""))
+    # Do not let broad "gift" language turn technology/gadget roundups into
+    # relevance for unrelated drinkware.
+    if any(term in title for term in ("tech gifts", "technology gifts", "gadgets", "consumer electronics")):
+        return []
     found = []
     for intent, terms in PRODUCT_INTENTS.items():
         if any(normalise(term) in title for term in terms):
