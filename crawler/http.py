@@ -13,6 +13,9 @@ class SiteClient:
         self.session.headers["User-Agent"] = settings.user_agent
         self._robots = {}
         self._last = 0.0
+        # Separate connection and read limits prevent one slow page from
+        # holding the entire catalogue run for an excessive period.
+        self.timeout = (5, 12)
 
     def allowed(self, url):
         p = urlparse(url)
@@ -21,7 +24,7 @@ class SiteClient:
             rp = RobotFileParser()
             rp.set_url(origin + "/robots.txt")
             try:
-                r = self.session.get(rp.url, timeout=settings.timeout)
+                r = self.session.get(rp.url, timeout=self.timeout)
                 if r.status_code in (404, 410):
                     self._robots[origin] = True
                 elif r.status_code >= 400:
@@ -42,7 +45,11 @@ class SiteClient:
         wait = settings.delay - (time.monotonic() - self._last)
         if wait > 0:
             time.sleep(wait)
-        response = self.session.get(url, timeout=settings.timeout)
-        self._last = time.monotonic()
-        response.raise_for_status()
-        return response
+        try:
+            response = self.session.get(url, timeout=self.timeout)
+            self._last = time.monotonic()
+            response.raise_for_status()
+            return response
+        except requests.RequestException:
+            log.exception("HTTP request failed: %s", url)
+            raise
